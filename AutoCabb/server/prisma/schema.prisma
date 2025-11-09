@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Users table
+model users {
+  uid              Int       @id @default(autoincrement())
+  username         String    @unique
+  email            String    @unique
+  password         String
+  role             String?  ` @default("undefined")
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  drivers          drivers[]
+  rides            rides[]
+}
+
+// Drivers table
+model drivers {
+  driver_id    Int      @id @default(autoincrement())
+  uid          Int
+  name         String
+  vehicle_id   Int?
+  experience   string
+  licence      Json
+  id_proof     Json
+  contact      Json
+
+  // Relations
+  user         users     @relation(fields: [uid], references: [uid])
+  vehicle      vehicles  @relation(fields: [vehicle_id], references: [vehicle_id])
+  rides        rides[]
+}
+
+// Vehicles table
+model vehicles {       
+  vehicle_id       Int      @id @default(autoincrement())
+  vehicle_no       String
+  vehicle_type     String
+  seats            Int
+  image            String
+  approval_status  String
+
+  drivers          drivers[]
+}
+
+
+// Rides table
+model rides {
+  ride_id      Int      @id @default(autoincrement())
+  driver_id    Int
+  uid          Int
+  pickup       String
+  drop         String
+  trip_status  String
+
+  driver       drivers  @relation(fields: [driver_id], references: [driver_id])
+  user         users    @relation(fields: [uid], references: [uid])
+  live         driver_live[]
+}
+
+// Driver Live table
+model driver_live {
+  dlive_id          Int      @id @default(autoincrement())
+  ride_id           Int
+  trip_status       String
+  current_location  String
+
+  ride              rides    @relation(fields: [ride_id], references: [ride_id])
+}
+
+
+
+
+
+
